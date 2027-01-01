@@ -76,6 +76,18 @@
             }
           },
           {
+            "name": "omitConcurrency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "status",
             "in": "query",
             "required": false,
@@ -315,6 +327,96 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetQueueWorkersResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The call was rejected or failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queues/{queueName}/concurrency": {
+      "get": {
+        "operationId": "getQueuesByQueueNameConcurrency",
+        "summary": "Read the global concurrency limit of one queue.",
+        "tags": [
+          "Queues"
+        ],
+        "parameters": [
+          {
+            "name": "queueName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetQueueConcurrencyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The call was rejected or failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putQueuesByQueueNameConcurrency",
+        "summary": "Set the global concurrency limit of one queue.",
+        "tags": [
+          "Queues"
+        ],
+        "parameters": [
+          {
+            "name": "queueName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetGlobalConcurrencyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -942,57 +1044,6 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmptyResponse"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The call was rejected or failed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/queues/{queueName}/concurrency": {
-      "put": {
-        "operationId": "putQueuesByQueueNameConcurrency",
-        "summary": "Set the global concurrency limit of one queue.",
-        "tags": [
-          "Queues"
-        ],
-        "parameters": [
-          {
-            "name": "queueName",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetGlobalConcurrencyBody"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Success.",
@@ -2240,7 +2291,6 @@
           "allowCompletedRetries",
           "isPaused",
           "type",
-          "globalConcurrency",
           "activeRateLimitTtl",
           "supportsGlobalRateLimit",
           "jobSchedulerCount"
@@ -3265,6 +3315,24 @@
         },
         "additionalProperties": {}
       },
+      "GetQueueConcurrencyResponse": {
+        "type": "object",
+        "properties": {
+          "globalConcurrency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "globalConcurrency"
+        ]
+      },
       "GetQueueRateLimitResponse": {
         "type": "object",
         "properties": {
@@ -3553,6 +3621,13 @@
         "type": "object",
         "properties": {
           "activeQueue": {
+            "type": "string"
+          },
+          "omitConcurrency": {
+            "enum": [
+              "true",
+              "false"
+            ],
             "type": "string"
           },
           "status": {

@@ -70,6 +70,10 @@ export const runJobSchedulerResponseSchema = v.pipe(
   v.description('The one-off job an on-demand scheduler run produced.')
 );
 
+export const getQueueConcurrencyResponseSchema = v.object({
+  globalConcurrency: v.nullable(v.number()),
+});
+
 export const getQueueRateLimitResponseSchema = v.object({
   supported: v.boolean(),
   rateLimit: v.nullable(queueRateLimitSchema),
@@ -122,6 +126,7 @@ export const responseSchemas = {
   GetQueueMetricsResponse: getQueueMetricsResponseSchema,
   GetQueueDefaultJobOptionsResponse: getQueueDefaultJobOptionsResponseSchema,
   GetQueueJobDataSchemaResponse: getQueueJobDataSchemaResponseSchema,
+  GetQueueConcurrencyResponse: getQueueConcurrencyResponseSchema,
   GetQueueRateLimitResponse: getQueueRateLimitResponseSchema,
   GetQueueWorkersResponse: getQueueWorkersResponseSchema,
   GetQueuesHasWorkersResponse: getQueuesHasWorkersResponseSchema,
@@ -152,6 +157,7 @@ export type GetQueueMetricsResponse = ResponseSchemas['GetQueueMetricsResponse']
 export type GetQueueDefaultJobOptionsResponse =
   ResponseSchemas['GetQueueDefaultJobOptionsResponse'];
 export type GetQueueJobDataSchemaResponse = ResponseSchemas['GetQueueJobDataSchemaResponse'];
+export type GetQueueConcurrencyResponse = ResponseSchemas['GetQueueConcurrencyResponse'];
 export type GetQueueRateLimitResponse = ResponseSchemas['GetQueueRateLimitResponse'];
 export type GetQueueWorkersResponse = ResponseSchemas['GetQueueWorkersResponse'];
 export type GetQueuesHasWorkersResponse = ResponseSchemas['GetQueuesHasWorkersResponse'];
