@@ -23,6 +23,7 @@ export function createRedisClient(
   if (connection.mode === 'cluster') {
     const options: ClusterOptions = {
       ...(connection.options.tls ? { dnsLookup: keepHostnameForTlsVerification } : {}),
+      enableAutoPipelining: true,
       ...connection.clusterOptions,
       lazyConnect: true,
       redisOptions,
@@ -32,7 +33,13 @@ export function createRedisClient(
     return new Cluster(connection.nodes, options);
   }
 
-  return connection.mode === 'url'
-    ? new Redis(connection.url, redisOptions)
-    : new Redis(redisOptions);
+  const options = { enableAutoPipelining: true, ...redisOptions };
+  if (connection.mode !== 'url') return new Redis(options);
+
+  const client = new Redis(connection.url, options);
+  // ioredis gives URL parameters precedence but leaves boolean values as strings.
+  if (String(client.options.enableAutoPipelining) === 'false') {
+    client.options.enableAutoPipelining = false;
+  }
+  return client;
 }
