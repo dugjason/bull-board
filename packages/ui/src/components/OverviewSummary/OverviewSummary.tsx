@@ -10,6 +10,7 @@ import { NavLink } from 'react-router-dom';
 import { queryKeys } from '../../hooks/queryKeys';
 import { useApi } from '../../hooks/useApi';
 import { useHistoryMetrics } from '../../hooks/useHistoryMetrics';
+import { useHistoryRefetchInterval } from '../../hooks/useHistoryRefetchInterval';
 import { useLatencyMetrics } from '../../hooks/useLatencyMetrics';
 import { useSettingsStore } from '../../hooks/useSettings';
 import { useUIConfig } from '../../hooks/useUIConfig';
@@ -63,20 +64,15 @@ export const OverviewSummary = ({ queues }: OverviewSummaryProps) => {
   );
 };
 
-const useRefetchInterval = () => {
-  const pollingInterval = useSettingsStore((state) => state.pollingInterval);
-  return pollingInterval > 0 ? pollingInterval * 1000 : false;
-};
-
 const NativeSummary = ({ queues }: OverviewSummaryProps) => {
   const { t } = useTranslation();
   const api = useApi();
-  const refetchInterval = useRefetchInterval();
+  const pollingInterval = useSettingsStore((state) => state.pollingInterval);
   const results = useQueries({
     queries: queues.map((queue) => ({
       queryKey: queryKeys.metrics(queue.name),
       queryFn: () => api.getMetrics(queue.name),
-      refetchInterval,
+      refetchInterval: pollingInterval > 0 ? pollingInterval * 1000 : false,
     })),
   });
 
@@ -134,7 +130,7 @@ interface HistorySummaryProps extends OverviewSummaryProps {
 const HistorySummary = ({ queues, range }: HistorySummaryProps) => {
   const { t } = useTranslation();
   const api = useApi();
-  const refetchInterval = useRefetchInterval();
+  const refetchInterval = useHistoryRefetchInterval();
   const spec = HISTORY_RANGES[range];
   const now = Date.now();
   const { from, to } = historyWindow(spec, now);
