@@ -1,10 +1,12 @@
 import { createBullBoard } from '@bull-board/api';
+import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { ExpressAdapter } from '@bull-board/express';
 import { Queue as BullMQQueue } from 'bullmq';
 import { Redis } from 'ioredis';
 import request from 'supertest';
 import { parseFlags } from '../src/config/flags';
 import { resolveConfig } from '../src/config/resolve';
+import { warnIfCountersUnavailable } from '../src/history';
 import { createQueueFactory } from '../src/queueFactory';
 import { QueueRegistry } from '../src/registry';
 import { startServer } from '../src/server';
@@ -63,6 +65,21 @@ describe('startServer', () => {
   afterAll(async () => {
     await seeded.obliterate({ force: true });
     await seeded.close();
+  });
+
+  it('checks only one completed point for the startup warning', async () => {
+    const adapter = new BullMQAdapter(seeded);
+    const warn = jest.fn();
+    await warnIfCountersUnavailable([adapter], warn);
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    const redis = new Redis(redisOptions);
+    await redis.rpush(seeded.toKey('metrics:completed:data'), '0', '3');
+    redis.disconnect();
+    const read = jest.spyOn(adapter, 'getMetrics');
+    await warnIfCountersUnavailable([adapter], warn);
+    expect(warn).toHaveBeenCalledTimes(1);
+    await expect(read.mock.results[0].value).resolves.toMatchObject({ data: [0] });
   });
 
   it('serves the queue list', async () => {

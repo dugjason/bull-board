@@ -63,7 +63,7 @@ export async function warnIfCountersUnavailable(
   const populated = await Promise.all(
     queues.map((queue) =>
       queue
-        .getMetrics('completed')
+        .getMetrics('completed', 0, 0)
         .then((metrics) => (metrics?.data?.length ?? 0) > 0)
         .catch(() => false)
     )
